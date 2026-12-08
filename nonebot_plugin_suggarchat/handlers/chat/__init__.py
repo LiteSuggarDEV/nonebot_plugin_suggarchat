@@ -50,7 +50,6 @@ from .message import (
 )
 from .strategy import build_workflow, select_agent_strategy
 from .streaming import StreamSession
-from .usage import record_usage
 
 __all__ = ["entry"]
 
@@ -231,5 +230,3 @@ async def entry(event: MessageEvent, matcher: Matcher, bot: Bot):
         logger.opt(exception=e, colors=True, raw=True).exception(
             "程序发生了未捕获的异常"
         )
-    finally:
-        await record_usage(chat, event, cudr)

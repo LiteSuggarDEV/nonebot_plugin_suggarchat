@@ -35,14 +35,10 @@
 - ✅ 可独立运行的聊天机器人
 - ✅ 支持群聊与私聊双模式
 - ✅ AT 触发与智能上下文管理
-- ✅ 戳一戳消息交互支持
 - ✅ 多模型热切换
 - ✅ 多角色（预设）热切换
 - ✅ 会话生命周期管理（超时自动清理 / 手动续聊）
 - ✅ Function Calling 支持
-  - ✅ 内置聊天不良内容检测（可配置熔断）
-  - ✅ 基于 Cookie 检测的提示词防泄露
-- ✅ 可选 MCP 支持
 
 ### 🧩 扩展体系
 
@@ -54,10 +50,8 @@
 ### 🛠️ 高级功能
 
 - 🤖 自动回复模式（概率性随机触发）
-- ♻️ 消息撤回缓解机制
 - 🚨 异常日志自动推送管理群
 - ⏱️ 会话生命周期控制
-- 📊 每日用量统计与频率限制（群 / 用户 / 全局）
 - 🦺 提示词防泄露
 
 ## 📦 安装
@@ -163,7 +157,7 @@ nb run
    llm_timeout = 60
    ```
 
-3. 保存后配置会自动热重载（无需重启）；也可以使用 `/presets`、`/set_preset` 在线切换模型。
+3. 保存后配置会自动热重载（无需重启）；切换模型改 `preset` 字段或编辑 `config/presets/*.json` 即可。
 
 > **提示**：`enable = false` 时机器人不响应任何聊天消息；如需完整 Agent
 > 编排能力，请迁移至 [AmritaBot](https://github.com/AmritaBot/AmritaBot)。
@@ -172,35 +166,17 @@ nb run
 
 ## 🧭 快速参考
 
-### 常用命令
+### 使用方式
 
-直接发送消息即可与机器人聊天；发送 `/menu` 或 `/菜单` 可随时查看功能菜单。
+精简版只保留聊天主链路，不再注册任何命令匹配器。
 
 ```
-/menu              — 查看聊天功能菜单
-/prompt            — 自定义提示词
-/choose_prompt     — 切换提示词模板
-/presets           — 查看模型列表
-/set_preset <名>   — 切换模型
-/sessions          — 会话管理
-/del_memory        — 清除记忆
-/show-abstract     — 查看摘要
-/insights          — 今日用量
-/chatobj           — 会话状态
-/mcp               — MCP 管理
-/debug on|off|status — 调试开关
-/chat on|off       — 启用/禁用聊天
-/chat auto on|off  — 自动回复开关
-/chat status       — 查看聊天状态
+私聊      — 直接发送消息即可
+群聊      — at 机器人后说话
+开关      — 由 enable / function.enable_group_chat / function.enable_private_chat 控制
 ```
 
-### 权限说明
-
-| 等级 | 说明 | 命令示例 |
-| --- | --- | --- |
-| 超级用户 | 全局 `SUPERUSERS` | `/presets` `/set_preset` `/choose_prompt` `/sessions` `/debug` `/mcp` |
-| 群管理 | 群主 / 管理员 / 超级用户 | `/prompt` `/chatobj` `/chat` |
-| 普通用户 | 所有人 | `/menu` `/del_memory` `/show-abstract` `/insights` |
+模型、提示词等参数改配置或 `config/presets/*.json`，热重载后生效。
 
 ### 核心配置速览
 
@@ -210,13 +186,11 @@ nb run
 | `preset` | 默认使用的模型预设名称 | `"default"` |
 | `function.enable_group_chat` | 是否启用群聊功能 | `true` |
 | `function.enable_private_chat` | 是否启用私聊功能 | `true` |
-| `function.poke_reply` | 是否响应戳一戳事件 | `true` |
 | `session.session_control` | 是否启用会话超时自动清理 | `false` |
 | `autoreply.enable` | 是否启用自动回复系统 | `false` |
 | `core.llm.max_tokens` | 单次回复最大 Token 数 | `1000` |
 | `core.llm.llm_timeout` | LLM 请求超时（秒） | `60` |
 | `core.llm.memory_length_limit` | 记忆保留条数 | `50` |
-| `usage_limit.enable_usage_limit` | 是否启用使用频率限制 | `false` |
 
 ## 💬 社区支持
 

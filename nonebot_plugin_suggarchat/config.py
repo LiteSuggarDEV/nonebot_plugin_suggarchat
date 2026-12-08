@@ -37,29 +37,6 @@ def _compile_pattern(pattern: str) -> re.Pattern[str]:
     return re.compile(pattern)
 
 
-class ToolsConfig(BaseModel):
-    #  Chat 插件独有（Core 已覆盖的字段移到 core.builtin / core.function_config）
-    enable_report: bool = Field(default=True, description="是否启用内容审查系统")
-    report_exclude_system_prompt: bool = Field(
-        default=False,
-        description="是否排除系统提示词，默认情况下，内容审查会检查系统提示和上下文",
-    )
-    report_exclude_context: bool = Field(
-        default=False,
-        description="是否排除上下文，仅检查最后一条消息，默认情况下，内容审查会检查系统提示和上下文",
-    )
-    report_then_block: bool = Field(
-        default=True, description="检测到违规内容后是否熔断会话"
-    )
-    report_invoke_level: Literal["low", "medium", "high"] = Field(
-        default="medium",
-        description="内容审查的严格程度，可选值：low, medium, high",
-    )
-    require_tools: bool = Field(
-        default=False, description="是否强制要求每次调用至少使用一个工具"
-    )
-
-
 class SessionConfig(BaseModel):
     session_control: bool = Field(default=False, description="是否启用会话超时自动清理")
     session_allow_continue: bool = Field(default=True, description="是否允许会话继续")
@@ -112,7 +89,6 @@ class FunctionConfig(BaseModel):
     nature_chat_cut_pattern: str = Field(
         default=r'([。！？!?;；\n]+)[""\'\'"\s]*', description="分句功能的正则表达式"
     )
-    poke_reply: bool = Field(default=True, description="是否响应戳一戳事件")
     enable_group_chat: bool = Field(default=True, description="是否启用群聊功能")
     enable_private_chat: bool = Field(default=True, description="是否启用私聊功能")
     allow_custom_prompt: bool = Field(
@@ -154,57 +130,8 @@ class AdminConfig(BaseModel):
     admin_group: int = Field(default=0, description="管理员群号（0=未设置）")
 
 
-class ExtendConfig(BaseModel):
-    say_after_self_msg_be_deleted: bool = Field(
-        default=False, description="消息被撤回后是否自动回复"
-    )
-    group_added_msg: str = Field(
-        default="你好，我是Amria，有关使用手册见https://bot.amritabot.com",
-        description="入群欢迎消息",
-    )
-    send_msg_after_be_invited: bool = Field(
-        default=False, description="被邀请入群后是否主动发言"
-    )
-    after_deleted_say_what: list[str] = Field(
-        default=[
-            "抱歉啦，不小心说错啦～",
-            "嘿，发生什么事啦？我",
-            "唔，我是不是说错了什么？",
-            "纠错时间到，如果我说错了请告诉我！",
-            "发生了什么？我刚刚没听清楚呢~",
-            "我会记住的，绝对不再说错话啦~",
-            "哦，看来我又犯错了，真是不好意思！",
-            "哈哈，看来我得多读书了~",
-            "哎呀，真是个小口误，别在意哦~",
-            "哎呀，我也有尴尬的时候呢~",
-            "希望我能继续为你提供帮助，不要太在意我的小错误哦！",
-        ],
-        description="消息被撤回后的随机回复列表",
-    )
-
-
-class UsageLimitConfig(BaseModel):
-    enable_usage_limit: bool = Field(default=False, description="是否启用使用频率限制")
-    group_daily_limit: int = Field(default=100, description="单个群组每日最大使用次数")
-    user_daily_limit: int = Field(default=100, description="单个用户每日最大使用次数")
-    group_daily_token_limit: int = Field(
-        default=200000, description="单个群组每日最大token消耗量"
-    )
-    user_daily_token_limit: int = Field(
-        default=100000, description="单个用户每日最大token消耗量"
-    )
-    total_daily_limit: int = Field(default=1500, description="总使用次数限制")
-    total_daily_token_limit: int = Field(default=1000000, description="总使用token限制")
-    global_insights_expire_days: int = Field(default=7, description="全局统计过期天数")
-    limit_msg: list[str] = Field(
-        default=["今日额度已达上限，请明天再试。"],
-        description="达到使用限制时返回的消息",
-    )
-
-
 class LLM_Config(BaseModel):
     #  Chat 插件独有（Core 已覆盖的字段如 memory_length_limit 等已移至 core.llm）
-    tools: ToolsConfig = Field(default=ToolsConfig(), description="工具调用子系统")
     stream: bool = Field(default=False, description="是否启用流式响应（逐字输出）")
     block_msg: list[str] = Field(
         default=["你好，这个问题我暂时无法处理，请稍后再试。"],
@@ -246,12 +173,8 @@ class Config(BaseModel):
         default=FunctionConfig(), description="功能开关配置"
     )
     admin: AdminConfig = Field(default=AdminConfig(), description="管理员配置")
-    extended: ExtendConfig = Field(default=ExtendConfig(), description="扩展行为设置")
     llm: LLM_Config = Field(default=LLM_Config(), description="LLM核心功能配置")
     extra: dict[str, Any] = Field(default={}, description="扩展预留区")
-    usage_limit: UsageLimitConfig = Field(
-        default=UsageLimitConfig(), description="使用限额配置"
-    )
     enable: bool = Field(default=False, description="是否启用 Amrita的聊天能力")
     parse_segments: bool = Field(
         default=True, description="是否解析特殊消息段（如@提及/合并转发等）"

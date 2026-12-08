@@ -29,7 +29,6 @@ from .utils.functions import (
     get_current_datetime_timestamp,
     synthesize_message,
 )
-from .utils.libchat import usage_enough
 from .utils.lock import get_group_lock, get_private_lock
 from .utils.sql import make_uni_id
 
@@ -223,24 +222,3 @@ async def should_respond_to_message(event: MessageEvent, bot: Bot) -> bool:
             await update_memory(memory_data)
         # 默认返回 False
         return False
-
-
-async def should_respond_with_usage_check(event: MessageEvent, bot: Bot) -> bool:
-    if await should_respond_to_message(event, bot):
-        if not await usage_enough(event) or not (
-            await usage_enough(
-                FakeEvent(time=0, self_id=0, post_type="", user_id=event.user_id)
-            )
-            if isinstance(event, GroupMessageEvent)
-            else True
-        ):
-            if event.is_tome():
-                with contextlib.suppress(Exception):
-                    await bot.send(
-                        event,
-                        random.choice(config_manager.config.usage_limit.limit_msg),
-                    )
-                    return False
-            return False
-        return True
-    return False
