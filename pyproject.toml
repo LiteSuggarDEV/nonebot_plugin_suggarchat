@@ -1,6 +1,6 @@
 [project]
 name = "nonebot_plugin_suggarchat"
-version = "4.0.0"
+version = "4.1.0"
 description = "SuggarChat Agent chatbot plugin for nonebot2"
 authors = [{ name="LiteSuggarDEV",email="windowserror@163.com" }]
 dependencies = [

@@ -232,4 +232,4 @@ async def entry(event: MessageEvent, matcher: Matcher, bot: Bot):
             "程序发生了未捕获的异常"
         )
     finally:
-        await record_usage(chat, event, cudr)
+        await record_usage(chat, event)

@@ -21,7 +21,6 @@ from nonebot.adapters.onebot.v11.event import (
     MessageEvent,
 )
 from nonebot_plugin_amrita.memory import MemorySchema
-from typing_extensions import override
 
 from .config import config_manager
 from .utils.data_access import get_group_config, get_memory, update_memory
@@ -36,22 +35,8 @@ from .utils.sql import make_uni_id
 nb_config = get_driver().config
 
 
-class FakeEvent(Event):
-    """伪事件类，用于模拟用户事件"""
-
-    user_id: int
-
-    @override
-    def get_user_id(self) -> str:
-        return str(self.user_id)
-
-
 async def is_bot_globally_enabled(event: Event) -> bool:
-    """仅检查全局开关与功能开关，不检查每群的 enable 标记。
-
-    供聊天开关（/chat）等命令使用，避免 /chat off 关闭群聊后
-    is_bot_enabled 失效，导致无法再次执行 /chat on。
-    """
+    """仅检查全局开关与功能开关（群聊 / 私聊），不读取任何每群状态。"""
     gid = getattr(event, "group_id", None)
     is_in_group = gid is not None
     if not config_manager.config.enable:
@@ -68,13 +53,12 @@ async def is_bot_globally_enabled(event: Event) -> bool:
 
 
 async def is_bot_enabled(event: Event) -> bool:
-    gid = getattr(event, "group_id", None)
-    if not await is_bot_globally_enabled(event):
-        return False
-    if gid is not None:
-        data = await get_group_config(gid)
-        return data.enable
-    return True
+    """是否允许进入聊天。
+
+    命令匹配器移除后，聊天开关统一由全局配置控制，数据库里遗留的
+    每群 enable 标记不再生效，避免旧数据把群永久锁死在关闭状态。
+    """
+    return await is_bot_globally_enabled(event)
 
 
 async def is_bot_admin(event: Event) -> bool:
@@ -226,14 +210,9 @@ async def should_respond_to_message(event: MessageEvent, bot: Bot) -> bool:
 
 
 async def should_respond_with_usage_check(event: MessageEvent, bot: Bot) -> bool:
+    """响应前先校验全局每日额度"""
     if await should_respond_to_message(event, bot):
-        if not await usage_enough(event) or not (
-            await usage_enough(
-                FakeEvent(time=0, self_id=0, post_type="", user_id=event.user_id)
-            )
-            if isinstance(event, GroupMessageEvent)
-            else True
-        ):
+        if not await usage_enough(event):
             if event.is_tome():
                 with contextlib.suppress(Exception):
                     await bot.send(

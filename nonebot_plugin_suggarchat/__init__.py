@@ -5,7 +5,6 @@ require("nonebot_plugin_orm")
 require("nonebot_plugin_amrita")
 
 from . import (
-    builtin_hook,
     config,
     handlers,
     matcher_manager,
@@ -13,7 +12,6 @@ from . import (
 )
 
 __all__ = [
-    "builtin_hook",
     "config",
     "handlers",
     "matcher_manager",

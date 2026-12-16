@@ -1,7 +1,6 @@
 from nonebot import get_driver, logger
 
 from .config import config_manager
-from .hook_manager import run_hooks
 
 driver = get_driver()
 
@@ -13,12 +12,6 @@ STARTUP_BANNER = r"""
 |____/ \__,_|\__, |\__, |\__,_|_|   \____|_| |_|\__,_|\__|    \_/     |_|
              |___/ |___/
 """
-
-
-@driver.on_bot_connect
-async def hook():
-    logger.debug("运行钩子...")
-    await run_hooks()
 
 
 @driver.on_startup
