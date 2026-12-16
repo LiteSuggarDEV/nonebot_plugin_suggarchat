@@ -132,16 +132,10 @@ class AdminConfig(BaseModel):
 
 class UsageLimitConfig(BaseModel):
     enable_usage_limit: bool = Field(default=False, description="是否启用使用频率限制")
-    group_daily_limit: int = Field(default=100, description="单个群组每日最大使用次数")
-    user_daily_limit: int = Field(default=100, description="单个用户每日最大使用次数")
-    group_daily_token_limit: int = Field(
-        default=200000, description="单个群组每日最大token消耗量"
+    total_daily_limit: int = Field(default=1500, description="全局每日最大使用次数")
+    total_daily_token_limit: int = Field(
+        default=1000000, description="全局每日最大token消耗量"
     )
-    user_daily_token_limit: int = Field(
-        default=100000, description="单个用户每日最大token消耗量"
-    )
-    total_daily_limit: int = Field(default=1500, description="总使用次数限制")
-    total_daily_token_limit: int = Field(default=1000000, description="总使用token限制")
     global_insights_expire_days: int = Field(default=7, description="全局统计过期天数")
     limit_msg: list[str] = Field(
         default=["今日额度已达上限，请明天再试。"],

@@ -21,7 +21,6 @@ from nonebot.adapters.onebot.v11.event import (
     MessageEvent,
 )
 from nonebot_plugin_amrita.memory import MemorySchema
-from typing_extensions import override
 
 from .config import config_manager
 from .utils.data_access import get_group_config, get_memory, update_memory
@@ -34,16 +33,6 @@ from .utils.lock import get_group_lock, get_private_lock
 from .utils.sql import make_uni_id
 
 nb_config = get_driver().config
-
-
-class FakeEvent(Event):
-    """伪事件类，用于模拟用户事件"""
-
-    user_id: int
-
-    @override
-    def get_user_id(self) -> str:
-        return str(self.user_id)
 
 
 async def is_bot_globally_enabled(event: Event) -> bool:
@@ -221,14 +210,9 @@ async def should_respond_to_message(event: MessageEvent, bot: Bot) -> bool:
 
 
 async def should_respond_with_usage_check(event: MessageEvent, bot: Bot) -> bool:
+    """响应前先校验全局每日额度"""
     if await should_respond_to_message(event, bot):
-        if not await usage_enough(event) or not (
-            await usage_enough(
-                FakeEvent(time=0, self_id=0, post_type="", user_id=event.user_id)
-            )
-            if isinstance(event, GroupMessageEvent)
-            else True
-        ):
+        if not await usage_enough(event):
             if event.is_tome():
                 with contextlib.suppress(Exception):
                     await bot.send(
