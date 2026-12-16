@@ -38,7 +38,6 @@
 - ✅ 多模型热切换
 - ✅ 多角色（预设）热切换
 - ✅ 会话生命周期管理（超时自动清理 / 手动续聊）
-- ✅ Function Calling 支持
 
 ### 🧩 扩展体系
 
@@ -157,7 +156,7 @@ nb run
    llm_timeout = 60
    ```
 
-3. 保存后配置会自动热重载（无需重启）；切换模型改 `preset` 字段或编辑 `config/presets/*.json` 即可。
+3. 保存后配置会自动热重载（无需重启）；切换模型改 `preset` 字段或编辑 `config/models/*.json` 即可。
 
 > **提示**：`enable = false` 时机器人不响应任何聊天消息；如需完整 Agent
 > 编排能力，请迁移至 [AmritaBot](https://github.com/AmritaBot/AmritaBot)。
@@ -176,7 +175,7 @@ nb run
 开关      — 由 enable / function.enable_group_chat / function.enable_private_chat 控制
 ```
 
-模型、提示词等参数改配置或 `config/presets/*.json`，热重载后生效。
+模型、提示词等参数改配置或 `config/models/*.json`，热重载后生效。
 
 ### 核心配置速览
 

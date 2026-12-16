@@ -16,7 +16,7 @@ from nonebot.permission import Permission
 from nonebot.rule import Rule
 from nonebot.typing import T_PermissionChecker
 
-from .check_rule import is_bot_enabled, should_respond_to_message
+from .check_rule import is_bot_enabled, should_respond_with_usage_check
 from .handlers import chat
 
 # 创建基础匹配器组，所有匹配器都需满足is_bot_enabled规则
@@ -51,7 +51,7 @@ MATCHERS: list[MatcherSpec] = [
         handler=chat,
         block=False,
         priority=11,
-        rule=Rule(should_respond_to_message, is_bot_enabled),
+        rule=Rule(should_respond_with_usage_check, is_bot_enabled),
     ),
 ]
 

@@ -130,6 +130,25 @@ class AdminConfig(BaseModel):
     admin_group: int = Field(default=0, description="管理员群号（0=未设置）")
 
 
+class UsageLimitConfig(BaseModel):
+    enable_usage_limit: bool = Field(default=False, description="是否启用使用频率限制")
+    group_daily_limit: int = Field(default=100, description="单个群组每日最大使用次数")
+    user_daily_limit: int = Field(default=100, description="单个用户每日最大使用次数")
+    group_daily_token_limit: int = Field(
+        default=200000, description="单个群组每日最大token消耗量"
+    )
+    user_daily_token_limit: int = Field(
+        default=100000, description="单个用户每日最大token消耗量"
+    )
+    total_daily_limit: int = Field(default=1500, description="总使用次数限制")
+    total_daily_token_limit: int = Field(default=1000000, description="总使用token限制")
+    global_insights_expire_days: int = Field(default=7, description="全局统计过期天数")
+    limit_msg: list[str] = Field(
+        default=["今日额度已达上限，请明天再试。"],
+        description="达到使用限制时返回的消息",
+    )
+
+
 class LLM_Config(BaseModel):
     #  Chat 插件独有（Core 已覆盖的字段如 memory_length_limit 等已移至 core.llm）
     stream: bool = Field(default=False, description="是否启用流式响应（逐字输出）")
@@ -175,6 +194,9 @@ class Config(BaseModel):
     admin: AdminConfig = Field(default=AdminConfig(), description="管理员配置")
     llm: LLM_Config = Field(default=LLM_Config(), description="LLM核心功能配置")
     extra: dict[str, Any] = Field(default={}, description="扩展预留区")
+    usage_limit: UsageLimitConfig = Field(
+        default=UsageLimitConfig(), description="使用限额配置"
+    )
     enable: bool = Field(default=False, description="是否启用 Amrita的聊天能力")
     parse_segments: bool = Field(
         default=True, description="是否解析特殊消息段（如@提及/合并转发等）"

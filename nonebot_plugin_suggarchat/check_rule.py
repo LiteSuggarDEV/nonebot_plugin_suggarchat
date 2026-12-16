@@ -29,6 +29,7 @@ from .utils.functions import (
     get_current_datetime_timestamp,
     synthesize_message,
 )
+from .utils.libchat import usage_enough
 from .utils.lock import get_group_lock, get_private_lock
 from .utils.sql import make_uni_id
 
@@ -46,11 +47,7 @@ class FakeEvent(Event):
 
 
 async def is_bot_globally_enabled(event: Event) -> bool:
-    """仅检查全局开关与功能开关，不检查每群的 enable 标记。
-
-    供聊天开关（/chat）等命令使用，避免 /chat off 关闭群聊后
-    is_bot_enabled 失效，导致无法再次执行 /chat on。
-    """
+    """仅检查全局开关与功能开关（群聊 / 私聊），不读取任何每群状态。"""
     gid = getattr(event, "group_id", None)
     is_in_group = gid is not None
     if not config_manager.config.enable:
@@ -67,13 +64,12 @@ async def is_bot_globally_enabled(event: Event) -> bool:
 
 
 async def is_bot_enabled(event: Event) -> bool:
-    gid = getattr(event, "group_id", None)
-    if not await is_bot_globally_enabled(event):
-        return False
-    if gid is not None:
-        data = await get_group_config(gid)
-        return data.enable
-    return True
+    """是否允许进入聊天。
+
+    命令匹配器移除后，聊天开关统一由全局配置控制，数据库里遗留的
+    每群 enable 标记不再生效，避免旧数据把群永久锁死在关闭状态。
+    """
+    return await is_bot_globally_enabled(event)
 
 
 async def is_bot_admin(event: Event) -> bool:
@@ -222,3 +218,24 @@ async def should_respond_to_message(event: MessageEvent, bot: Bot) -> bool:
             await update_memory(memory_data)
         # 默认返回 False
         return False
+
+
+async def should_respond_with_usage_check(event: MessageEvent, bot: Bot) -> bool:
+    if await should_respond_to_message(event, bot):
+        if not await usage_enough(event) or not (
+            await usage_enough(
+                FakeEvent(time=0, self_id=0, post_type="", user_id=event.user_id)
+            )
+            if isinstance(event, GroupMessageEvent)
+            else True
+        ):
+            if event.is_tome():
+                with contextlib.suppress(Exception):
+                    await bot.send(
+                        event,
+                        random.choice(config_manager.config.usage_limit.limit_msg),
+                    )
+                    return False
+            return False
+        return True
+    return False
